@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HELIOGRAPH — Deep Sector Survey</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="viewport">
+    <canvas id="sector-canvas" aria-label="Heliograph Deep Sector Space Map"></canvas>
+
+    <div class="hud-layer">
+      <section id="panel-resources" class="hud-panel">
+        <header class="brand-head">
+          <span class="brand-title">HELIOGRAPH</span>
+          <span id="hud-zone" class="zone-badge">INNER RIM</span>
+        </header>
+        <div class="gauge-group">
+          <div class="gauge-row">
+            <div class="gauge-head">
+              <span class="gauge-label">FUEL RESERVE</span>
+              <span id="val-fuel" class="gauge-value">100 / 100</span>
+            </div>
+            <div class="gauge-track"><div id="bar-fuel" class="gauge-fill fill-fuel" style="width: 100%"></div></div>
+          </div>
+          <div class="gauge-row">
+            <div class="gauge-head">
+              <span class="gauge-label">HULL INTEGRITY</span>
+              <span id="val-hull" class="gauge-value">100%</span>
+            </div>
+            <div class="gauge-track"><div id="bar-hull" class="gauge-fill fill-hull" style="width: 100%"></div></div>
+          </div>
+          <div class="gauge-row">
+            <div class="gauge-head">
+              <span class="gauge-label">O2 LIFE SUPPORT</span>
+              <span id="val-o2" class="gauge-value">100%</span>
+            </div>
+            <div class="gauge-track"><div id="bar-o2" class="gauge-fill fill-o2" style="width: 100%"></div></div>
+          </div>
+        </div>
+        <div class="credits-row">
+          <span class="credits-label">DATA CREDITS</span>
+          <span id="val-credits" class="credits-val">0 CR</span>
+        </div>
+      </section>
+
+      <div id="status-banner" class="status-banner hidden"></div>
+      <div id="map-mode-banner" class="hidden">DEEP-SECTOR STAR CHART · CLICK SITES TO PLOT ROUTE · [M] FLIGHT</div>
+
+      <aside id="panel-log" class="hud-panel">
+        <header class="log-header">
+          <span class="log-title">DISCOVERY LOG</span>
+          <span id="log-count" class="log-count">0 / 11 CHARTED</span>
+        </header>
+        <div id="discovery-log-list"></div>
+      </aside>
+
+      <section id="discovery-card" class="hud-panel hidden"></section>
+
+      <section id="panel-telemetry" class="hud-panel">
+        <div id="ship-telemetry"></div>
+      </section>
+
+      <nav id="controls-bar" class="hud-panel">
+        <span class="ctrl-hint">W/A/S/D FLY · CLICK ROUTE</span>
+        <button id="btn-scan" class="hud-btn" type="button">SCAN [SPACE]</button>
+        <button id="btn-map" class="hud-btn" type="button">SECTOR MAP [M]</button>
+        <button id="btn-upgrades" class="hud-btn" type="button">UPGRADES [U]</button>
+        <button id="btn-audio" class="hud-btn" type="button">SFX ON [N]</button>
+      </nav>
+
+      <section id="upgrade-modal" class="hud-panel hidden">
+        <header class="modal-head">
+          <h2>SHIP UPGRADE BAY</h2>
+          <button id="btn-close-upgrades" class="hud-btn" type="button">CLOSE [U]</button>
+        </header>
+        <div id="upgrade-list"></div>
+      </section>
+
+      <section id="gameover-modal" class="hud-panel hidden">
+        <header class="modal-head">
+          <h2>EXPEDITION SUMMARY</h2>
+        </header>
+        <p id="gameover-reason"></p>
+        <button id="btn-restart" class="hud-btn" type="button">RELAUNCH FROM HELIOS-0</button>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
