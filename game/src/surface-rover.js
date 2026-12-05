@@ -83,14 +83,11 @@ export function collectSurfaceSample(gameState, body, site) {
   let unlockedRelic = null;
   if (site.relicUnlock) {
     unlockedRelic = unlockRelicCapability(gameState, site.relicUnlock);
-  } else {
-    unlockRelicCapability(gameState, '__check__');
   }
   if (gameState.arkHabitability >= 70) {
     const sanctuary = gameState.atlas.byId['elysium-sanctuary'];
     if (sanctuary) sanctuary.unlocked = true;
   }
-
   if (site.colonySite) {
     gameState.colonyFounded = true;
   }
@@ -174,7 +171,7 @@ export function stepSurfaceRover(gameState, dt, input) {
     rover.dust.push({
       x: rover.x - Math.sign(rover.vx) * 20,
       y: rover.y + 13,
-      vx: -rover.vx * 0.28 + (Math.sin(gameState.elapsed * 29) * 18),
+      vx: -rover.vx * 0.28 + Math.sin(gameState.elapsed * 29) * 18,
       vy: -24 - Math.abs(Math.cos(gameState.elapsed * 19)) * 22,
       life: 0.45,
       maxLife: 0.45,
@@ -188,7 +185,6 @@ export function stepSurfaceRover(gameState, dt, input) {
     if (p.life <= 0) rover.dust.splice(i, 1);
   }
 
-  // Locate nearest uncollected surface site for Spectro-Laser Core Drill
   let nearestSite = null;
   let nearestDx = Infinity;
   for (const site of body.surfaceSites) {

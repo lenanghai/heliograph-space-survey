@@ -130,7 +130,7 @@ export function createCockpitHud() {
 
     const wholeDays = Math.floor(gameState.missionDays);
     const hrs = Math.floor((gameState.missionDays - wholeDays) * 24);
-    const mins = Math.floor((((gameState.missionDays - wholeDays) * 24) - hrs) * 60);
+    const mins = Math.floor(((gameState.missionDays - wholeDays) * 24 - hrs) * 60);
     if (els.clockText) {
       els.clockText.textContent = `DAY ${String(wholeDays).padStart(2, '0')} · ${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
     }
@@ -139,7 +139,6 @@ export function createCockpitHud() {
       els.assistBadge.textContent = ship.flightAssist ? 'ASSIST: STABILIZED' : 'DRIFT: INERTIAL';
     }
 
-    // Relic Tech Badges
     if (els.relicStrip) {
       const unlockedIds = Object.keys(relics).filter((k) => RELIC_CATALOG[k]);
       els.relicStrip.innerHTML = unlockedIds.length === 0
@@ -147,7 +146,6 @@ export function createCockpitHud() {
         : unlockedIds.map((id) => `<span class="relic-chip" title="${RELIC_CATALOG[id].effectText}">${RELIC_CATALOG[id].code}</span>`).join('');
     }
 
-    // Contextual Route / Action Status Callout
     if (els.statusCallout) {
       let msg = '';
       let tone = 'cyan';
@@ -190,7 +188,6 @@ export function createCockpitHud() {
     }
     renderSpectrograph(gameState);
 
-    // Discovery Log
     const totalBodies = gameState.atlas.systems.reduce((s, sys) => s + sys.bodies.length, 0);
     const chartedBodies = gameState.atlas.systems.reduce(
       (s, sys) => s + sys.bodies.filter((b) => b.scanned).length,
@@ -220,7 +217,6 @@ export function createCockpitHud() {
       }
     }
 
-    // Discovery / Expedition Banner
     if (els.banner) {
       const b = gameState.activeBanner;
       if (b && b.timer > 0) {
@@ -236,7 +232,6 @@ export function createCockpitHud() {
       }
     }
 
-    // Button labels & mode-aware key guide
     if (els.keyGuide) {
       els.keyGuide.textContent = mode === 'surface'
         ? 'A/D DRIVE · W JUMP-JETS · HOLD E DRILL'
@@ -256,7 +251,7 @@ export function createCockpitHud() {
         els.btnModeSurface.textContent = 'ORBIT [Q]';
         els.btnModeSurface.disabled = false;
       } else if (ship.orbitBody) {
-        els.btnModeSurface.textContent = `LAND ROVER [E]`;
+        els.btnModeSurface.textContent = 'LAND ROVER [E]';
         els.btnModeSurface.disabled = false;
       } else {
         els.btnModeSurface.textContent = 'LAND [ORBIT FIRST]';

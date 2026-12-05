@@ -14,7 +14,6 @@ export function renderPlanetarySurfaceScene(canvas, gameState) {
   const { body, system, rover, landerX } = surf;
   const camX = surf.camX || 0;
 
-  // Alien atmospheric sky dome
   const sky = ctx.createLinearGradient(0, 0, 0, h * 0.78);
   sky.addColorStop(0, body.skyTop || '#07172b');
   sky.addColorStop(0.62, body.skyHorizon || '#1d5e7a');
@@ -22,15 +21,13 @@ export function renderPlanetarySurfaceScene(canvas, gameState) {
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, w, h);
 
-  // Upper exosphere stars
   ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
   for (let i = 0; i < 68; i += 1) {
-    const sx = ((i * 197 + body.seed) % w);
-    const sy = ((i * 89 + (body.seed >> 2)) % Math.floor(h * 0.44));
+    const sx = (i * 197 + body.seed) % w;
+    const sy = (i * 89 + (body.seed >> 2)) % Math.floor(h * 0.44);
     ctx.fillRect(sx, sy, i % 5 === 0 ? 2.2 : 1.3, i % 5 === 0 ? 2.2 : 1.3);
   }
 
-  // System primary sun(s) in sky
   const sunX = w * 0.68;
   const sunY = h * 0.22;
   const sunGlow = ctx.createRadialGradient(sunX, sunY, 12, sunX, sunY, 135);
@@ -54,7 +51,6 @@ export function renderPlanetarySurfaceScene(canvas, gameState) {
     ctx.fill();
   }
 
-  // Giant ringed sister world hanging in the alien sky ("places in one frame")
   const moonX = w * 0.42;
   const moonY = h * 0.27;
   const moonR = 64;
@@ -83,7 +79,6 @@ export function renderPlanetarySurfaceScene(canvas, gameState) {
   ctx.stroke();
   ctx.restore();
 
-  // Two parallax distant mountain ridge silhouettes
   for (let layer = 0; layer < 2; layer += 1) {
     const baseH = layer === 0 ? h * 0.55 : h * 0.62;
     const amp = layer === 0 ? 95 : 64;
@@ -99,7 +94,6 @@ export function renderPlanetarySurfaceScene(canvas, gameState) {
     ctx.fill();
   }
 
-  // Traversable foreground planetary regolith & subsurface strata
   const groundGrad = ctx.createLinearGradient(0, h * 0.56, 0, h);
   groundGrad.addColorStop(0, body.groundPrimary || '#183d4e');
   groundGrad.addColorStop(0.35, '#0d2233');
@@ -114,7 +108,6 @@ export function renderPlanetarySurfaceScene(canvas, gameState) {
   ctx.closePath();
   ctx.fill();
 
-  // Glowing mineral rim contour along terrain crest
   ctx.strokeStyle = body.groundAccent || '#4cf3df';
   ctx.lineWidth = 2.4;
   ctx.beginPath();
@@ -125,7 +118,6 @@ export function renderPlanetarySurfaceScene(canvas, gameState) {
   }
   ctx.stroke();
 
-  // Rover tire tracks in regolith
   if (rover.tracks && rover.tracks.length > 1) {
     ctx.strokeStyle = 'rgba(114, 239, 221, 0.34)';
     ctx.lineWidth = 2;
@@ -139,7 +131,6 @@ export function renderPlanetarySurfaceScene(canvas, gameState) {
     ctx.setLineDash([]);
   }
 
-  // Subsurface geological contour lines
   ctx.strokeStyle = 'rgba(120, 224, 240, 0.14)';
   ctx.lineWidth = 1.2;
   for (let depth = 28; depth <= 84; depth += 28) {
@@ -153,7 +144,6 @@ export function renderPlanetarySurfaceScene(canvas, gameState) {
     ctx.stroke();
   }
 
-  // Landed CSV-09 Ascent Shuttle on left landing pad
   const padY = sampleTerrainHeight(body, landerX);
   ctx.save();
   ctx.translate(landerX - camX, padY);
@@ -188,7 +178,6 @@ export function renderPlanetarySurfaceScene(canvas, gameState) {
   ctx.fillText('LANDER [Q: ORBIT]', 0, -54);
   ctx.restore();
 
-  // Draw the 3 Surface Expedition Sites (Vents, Biosignatures, Precursor Monoliths)
   for (const site of body.surfaceSites) {
     const screenX = site.x - camX;
     if (screenX < -60 || screenX > w + 60) continue;
@@ -197,7 +186,6 @@ export function renderPlanetarySurfaceScene(canvas, gameState) {
     ctx.translate(screenX, sy);
 
     if (!site.collected) {
-      // Vertical harmonic beacon column
       const colGrad = ctx.createLinearGradient(0, 0, 0, -135);
       const accent = site.relicUnlock || site.colonySite ? '255, 209, 102' : site.kind === 'biosample' ? '86, 242, 179' : '76, 243, 223';
       colGrad.addColorStop(0, `rgba(${accent}, 0.42)`);
@@ -230,7 +218,6 @@ export function renderPlanetarySurfaceScene(canvas, gameState) {
         ctx.fill();
       }
     } else {
-      // Precursor Relic Monolith
       ctx.fillStyle = site.collected ? '#293548' : '#1b1438';
       ctx.strokeStyle = site.collected ? '#64748b' : '#ffd166';
       ctx.lineWidth = 2.2;
@@ -252,7 +239,6 @@ export function renderPlanetarySurfaceScene(canvas, gameState) {
       }
     }
 
-    // Floating site callout pill (only when cleanly inside viewport)
     if (screenX > 92 && screenX < w - 92) {
       const tagY = -78;
       ctx.fillStyle = 'rgba(5, 13, 26, 0.88)';
@@ -282,7 +268,6 @@ export function renderPlanetarySurfaceScene(canvas, gameState) {
     ctx.restore();
   }
 
-  // Regolith dust puffs
   for (const d of rover.dust) {
     const t = clamp(d.life / d.maxLife, 0, 1);
     ctx.fillStyle = `rgba(180, 232, 245, ${t * 0.45})`;
@@ -291,7 +276,6 @@ export function renderPlanetarySurfaceScene(canvas, gameState) {
     ctx.fill();
   }
 
-  // Spectro-Laser Core Drill Beam when extracting a site!
   if (rover.drillTarget && (rover.drillActive || rover.drillProgress > 0.04)) {
     const tx = rover.drillTarget.x - camX;
     const ty = sampleTerrainHeight(body, rover.drillTarget.x) - 22;
@@ -311,7 +295,6 @@ export function renderPlanetarySurfaceScene(canvas, gameState) {
     ctx.lineTo(tx, ty);
     ctx.stroke();
 
-    // Spark burst + progress ring at target
     ctx.strokeStyle = '#56f2b3';
     ctx.lineWidth = 3.4;
     ctx.beginPath();
@@ -324,12 +307,10 @@ export function renderPlanetarySurfaceScene(canvas, gameState) {
     ctx.restore();
   }
 
-  // Iconic 6-Wheeled RV-4 SUNDOG Survey Rover Silhouette
   ctx.save();
   ctx.translate(rover.x - camX, rover.y);
   ctx.rotate(rover.tilt);
 
-  // Volumetric headlight cone
   const dir = rover.vx < -8 ? -1 : 1;
   const beam = ctx.createLinearGradient(dir * 18, -6, dir * 165, 18);
   beam.addColorStop(0, 'rgba(195, 250, 255, 0.34)');
@@ -352,7 +333,6 @@ export function renderPlanetarySurfaceScene(canvas, gameState) {
     ctx.fill();
   }
 
-  // Rocker-bogie struts
   ctx.strokeStyle = '#94a3b8';
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -363,7 +343,6 @@ export function renderPlanetarySurfaceScene(canvas, gameState) {
   ctx.lineTo(20, 4);
   ctx.stroke();
 
-  // Chassis cabin + gold sample containment bay + articulated sensor mast
   ctx.fillStyle = '#e2f1f8';
   ctx.strokeStyle = '#0f2940';
   ctx.lineWidth = 1.8;
@@ -377,7 +356,6 @@ export function renderPlanetarySurfaceScene(canvas, gameState) {
   ctx.fillStyle = '#0ea5e9';
   ctx.fillRect(4, -12, 13, 8);
 
-  // Mast & Spectro-Laser head
   ctx.strokeStyle = '#cbd5e1';
   ctx.lineWidth = 2.2;
   ctx.beginPath();
@@ -389,7 +367,6 @@ export function renderPlanetarySurfaceScene(canvas, gameState) {
   ctx.arc(14, -29, 4.2, 0, Math.PI * 2);
   ctx.fill();
 
-  // 3 spoked wheels
   for (const wx of [-18, 0, 18]) {
     ctx.save();
     ctx.translate(wx, 10);
@@ -418,14 +395,12 @@ export function renderSectorJumpChart(canvas, gameState) {
   const h = canvas.height;
   const { atlas, currentSystem, ship, relics, selectedChartId } = gameState;
 
-  // Deep tactical astro-chart backdrop
   const bg = ctx.createRadialGradient(w * 0.5, h * 0.5, 40, w * 0.5, h * 0.5, w * 0.7);
   bg.addColorStop(0, '#0a192f');
   bg.addColorStop(1, '#030813');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
 
-  // Map frame inside safe central area (between left & right HUD panels!)
   const mapLeft = 295;
   const mapRight = w - 335;
   const mapTop = 86;
@@ -442,7 +417,6 @@ export function renderSectorJumpChart(canvas, gameState) {
   ctx.fill();
   ctx.stroke();
 
-  // Subtle coordinate grid & frontier depth tier bands
   ctx.strokeStyle = 'rgba(76, 243, 223, 0.07)';
   ctx.lineWidth = 1;
   for (let gx = mapLeft; gx <= mapRight; gx += 64) {
@@ -473,7 +447,6 @@ export function renderSectorJumpChart(canvas, gameState) {
     : currentSystem.links[0] || 'cygnus-twin';
   const plannedHops = planOptimalJumpRoute(atlas, currentSystem.id, targetId, relics);
 
-  // Draw hyperlane links
   const drawnPairs = new Set();
   for (const sys of atlas.systems) {
     const a = nodePos(sys);
@@ -487,7 +460,7 @@ export function renderSectorJumpChart(canvas, gameState) {
       const isPlanned = plannedHops.some(
         (hop) => (hop.from === sys.id && hop.to === nextId) || (hop.from === nextId && hop.to === sys.id)
       );
-      const lockedLane = (!sys.unlocked || !other.unlocked);
+      const lockedLane = !sys.unlocked || !other.unlocked;
 
       ctx.save();
       if (isPlanned) {
@@ -532,7 +505,6 @@ export function renderSectorJumpChart(canvas, gameState) {
     }
   }
 
-  // Draw star system nodes & non-overlapping tactical tags
   gameState.chartHitboxes = [];
   for (const sys of atlas.systems) {
     const p = nodePos(sys);
@@ -543,7 +515,6 @@ export function renderSectorJumpChart(canvas, gameState) {
 
     gameState.chartHitboxes.push({ id: sys.id, x: p.x, y: p.y, r: 28 });
 
-    // Outer aura
     const glow = ctx.createRadialGradient(p.x, p.y, 4, p.x, p.y, 34);
     glow.addColorStop(0, sys.starColor);
     glow.addColorStop(1, 'rgba(0,0,0,0)');
@@ -565,7 +536,6 @@ export function renderSectorJumpChart(canvas, gameState) {
     ctx.arc(p.x, p.y, isCurrent ? 11 : 9.5, 0, Math.PI * 2);
     ctx.fill();
 
-    // Survey completion pips
     const totalSites = sys.bodies.length;
     const doneSites = sys.bodies.filter((b) => b.scanned).length;
     const labelOffsetY = sys.chartY < 0.25 ? 30 : -32;
@@ -593,7 +563,6 @@ export function renderSectorJumpChart(canvas, gameState) {
     ctx.fillText(subText, p.x, p.y + labelOffsetY + 11);
   }
 
-  // Bottom Route Decision Comparison Strip inside chart box
   const selSys = atlas.byId[targetId];
   if (selSys) {
     const direct = computeHyperjumpCost(atlas, currentSystem.id, selSys.id, relics);

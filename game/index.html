@@ -11,7 +11,6 @@
     <canvas id="game-canvas" width="1280" height="800"></canvas>
 
     <div id="cockpit-hud" class="hud-overlay">
-      <!-- Top-Left Ship Resources, Mission Clock & Live Spectrograph -->
       <section id="panel-resources" class="hud-card">
         <header class="brand-row">
           <div>
@@ -41,7 +40,7 @@
         <div class="gauge-block">
           <div class="gauge-label-row">
             <span>ARK HABITABILITY</span>
-            <strong id="val-hab">0%</strong>
+            <strong id="val-hab">12%</strong>
           </div>
           <div class="gauge-track"><div id="bar-hab" class="gauge-fill fill-hab"></div></div>
         </div>
@@ -49,11 +48,11 @@
         <div class="metrics-grid">
           <div class="metric-cell">
             <span class="metric-k">MISSION CLOCK</span>
-            <strong id="val-clock">DAY 01 · 00:00</strong>
+            <strong id="val-clock">DAY 01 · 08:24</strong>
           </div>
           <div class="metric-cell">
             <span class="metric-k">SURVEY DATA</span>
-            <strong id="val-credits" class="gold-val">0 CR</strong>
+            <strong id="val-credits" class="gold-val">180 CR</strong>
           </div>
         </div>
 
@@ -65,24 +64,20 @@
         </div>
       </section>
 
-      <!-- Top-Center Route & Hazard Decision Callout -->
       <div id="route-decision-bar" class="route-callout tone-cyan">
         PASSIVE INTERFEROMETRY · PRESS [SPACE] TO PING SECTOR
       </div>
 
-      <!-- Top-Right Survey & Discovery Log -->
       <aside id="panel-log" class="hud-card">
         <header class="log-head">
           <span>SURVEY &amp; DISCOVERY LOG</span>
-          <strong id="log-count">1/21 SITES · 0 FINDS</strong>
+          <strong id="log-count">1/17 SITES · 0 FINDS</strong>
         </header>
         <div id="discovery-log-list" class="log-scroll"></div>
       </aside>
 
-      <!-- Bottom-Center Discovery Landed Banner -->
       <section id="expedition-banner" class="expedition-banner hidden"></section>
 
-      <!-- Bottom Action Controls Strip -->
       <nav id="controls-strip" class="controls-bar">
         <span class="key-guide">WASD / CLICK FLY &middot; [SPACE] SCAN</span>
         <button id="btn-action-scan" type="button" class="hud-btn">PULSE SCAN [SPACE]</button>
@@ -93,7 +88,6 @@
         <button id="btn-action-audio" type="button" class="hud-btn">AUDIO ON [N]</button>
       </nav>
 
-      <!-- Ship Upgrade Bay Modal -->
       <section id="upgrade-modal" class="upgrade-modal hidden">
         <header class="upg-modal-head">
           <span>CSV-09 ENGINEERING &amp; RETROFIT BAY</span>

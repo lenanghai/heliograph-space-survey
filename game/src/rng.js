@@ -1,5 +1,5 @@
-// Deterministic PRNG and procedural noise utilities for reproducible star systems,
-// planet textures, nebula fields, and planetary rover heightmaps.
+// Deterministic PRNG and procedural FBM noise helpers for reproducible star systems,
+// planetary textures, volumetric nebulae, and rover heightmaps.
 
 export function hashSystemSeed(label, baseSeed = 20261205) {
   let h = (baseSeed ^ 0x811c9dc5) >>> 0;

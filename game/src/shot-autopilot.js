@@ -11,7 +11,6 @@ const FIXED_DT = 1 / 30;
 export function runDeterministicShotScene(gameState, shotName, stepFrame) {
   const neutral = { up: false, down: false, left: false, right: false, drill: false };
 
-  // Common opening: survey Vaelora & Pyrrha in Solis Gate using real scanner + rover rules
   const solis = gameState.atlas.byId['solis-gate'];
   const vaelora = solis.bodies.find((b) => b.id === 'vaelora');
   const pyrrha = solis.bodies.find((b) => b.id === 'pyrrha');
@@ -25,7 +24,6 @@ export function runDeterministicShotScene(gameState, shotName, stepFrame) {
   completeOrbitalScan(gameState, pyrrha);
 
   if (shotName === 'rover') {
-    // Land on Vaelora, drive the 6-wheel RV-4 Sundog Rover across terrain, collect Vent + Bio, and laser-drill Xeno-Monolith mid-beam!
     enterPlanetarySurface(gameState, vaelora);
     const sites = gameState.surface.body.surfaceSites;
     for (let i = 0; i < 320; i += 1) {
@@ -42,7 +40,6 @@ export function runDeterministicShotScene(gameState, shotName, stepFrame) {
     return;
   }
 
-  // Advance into Cygnus Twin binary star system via real hyperjump
   executeSystemHyperjump(gameState, 'cygnus-twin');
   const cygnus = gameState.currentSystem;
   const borealis = cygnus.bodies.find((b) => b.id === 'borealis-iv');
@@ -50,7 +47,6 @@ export function runDeterministicShotScene(gameState, shotName, stepFrame) {
   const icarus = cygnus.bodies.find((b) => b.id === 'icarus-array');
 
   if (shotName === 'flight') {
-    // Frame Binary Stars + Ringed Gas Giant Borealis-IV + Cryos Europa + Icarus Collector all inside viewport with answering scan!
     cygnus.flarePhase = 0.2;
     borealis.orbitAngle = -0.22;
     borealis.orbitRadius = 415;
@@ -77,7 +73,6 @@ export function runDeterministicShotScene(gameState, shotName, stepFrame) {
     return;
   }
 
-  // Recover Icarus Collector's Magnetic Corona Scoop relic via surface expedition
   icarus.revealed = true;
   completeOrbitalScan(gameState, borealis);
   enterPlanetarySurface(gameState, icarus);
@@ -90,7 +85,6 @@ export function runDeterministicShotScene(gameState, shotName, stepFrame) {
   purchaseShipUpgrade(gameState, 'driveTier');
 
   if (shotName === 'chart') {
-    // Open Sector Jump Chart [M] comparing multi-hop route Fuel vs Transit Days toward Aether Rift / Outer Sanctuary
     gameState.mode = 'chart';
     gameState.selectedChartId = 'aether-rift';
     gameState.activeBanner = null;
@@ -99,7 +93,6 @@ export function runDeterministicShotScene(gameState, shotName, stepFrame) {
   }
 
   if (shotName === 'pulsar') {
-    // Hyperjump into Vela Pulsar (Millisecond Magnetar), dodge pulsar beam, and unlock Harmonic Phase Sail on Chronos Ring!
     executeSystemHyperjump(gameState, 'vela-pulsar');
     const vela = gameState.currentSystem;
     vela.pulsarAngle = -0.68;

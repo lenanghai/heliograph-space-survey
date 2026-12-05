@@ -43,7 +43,7 @@ export function createExplorerShip() {
     maxFuel: 100,
     hull: 96,
     maxHull: 100,
-    flightAssist: false, // false = pure Newtonian drift (shows slip vector!), true = damped assist
+    flightAssist: false,
     thrusting: 0,
     retro: 0,
     rcsTurn: 0,
@@ -176,7 +176,6 @@ export function stepShipFlightPhysics(gameState, dt, input) {
   ship.rcsTurn = turnCmd;
   ship.angle = wrapAngle(ship.angle + turnCmd * turnSpeed * dt);
 
-  // Advance celestial orbits & hazard sweeps
   currentSystem.pulsarAngle = wrapAngle(currentSystem.pulsarAngle + dt * 0.58);
   currentSystem.flarePhase += dt * 0.75;
   for (const body of currentSystem.bodies) {
@@ -185,7 +184,6 @@ export function stepShipFlightPhysics(gameState, dt, input) {
     body.y = Math.sin(body.orbitAngle) * body.orbitRadius;
   }
 
-  // Main fusion torch & fuel consumption
   const driveMult = 1 + upgrades.driveTier * 0.24;
   const burnEff = 1 - upgrades.driveTier * 0.13;
   const accel = 168 * driveMult;
@@ -215,7 +213,6 @@ export function stepShipFlightPhysics(gameState, dt, input) {
     ship.retro = 0;
   }
 
-  // Gravitational pull from star & nearby planets
   const { gx, gy } = computeGravityAt(currentSystem, ship.x, ship.y);
   ship.vx += gx * dt;
   ship.vy += gy * dt;
@@ -240,10 +237,8 @@ export function stepShipFlightPhysics(gameState, dt, input) {
   ship.speed = Math.hypot(ship.vx, ship.vy);
   ship.slipAngle = ship.speed > 8 ? wrapAngle(Math.atan2(ship.vy, ship.vx) - ship.angle) : 0;
 
-  // Mission clock advances with flight
   gameState.missionDays += dt * 0.022;
 
-  // Spawn plasma plume & RCS drift puffs
   if (ship.thrusting > 0.05) {
     for (let i = 0; i < 2; i += 1) {
       const spread = ((i === 0 ? -1 : 1) * 0.14) + Math.sin(gameState.elapsed * 37 + i) * 0.08;
@@ -286,7 +281,6 @@ export function stepShipFlightPhysics(gameState, dt, input) {
     if (p.life <= 0) ship.rcsPuffs.splice(i, 1);
   }
 
-  // Check gas-giant coronal fuel skimming & station docking
   ship.scoopActive = null;
   ship.dockedHub = null;
   ship.orbitBody = null;
@@ -320,7 +314,6 @@ export function stepShipFlightPhysics(gameState, dt, input) {
     }
   }
 
-  // Stellar corona & Pulsar beam hazard checks
   ship.hazardActive = null;
   const starDist = Math.hypot(ship.x, ship.y);
   const shieldMult = (1 - upgrades.shieldTier * 0.22) * (relics.cryoShield ? 0.3 : 1.0);
@@ -347,7 +340,6 @@ export function stepShipFlightPhysics(gameState, dt, input) {
     }
   }
 
-  // Emergency reserve trickle if stranded at 0 fuel so player is never soft-locked
   if (ship.fuel <= 0.05 && ship.speed < 25) {
     ship.fuel = clamp(ship.fuel + 1.8 * dt, 0, ship.maxFuel);
   }

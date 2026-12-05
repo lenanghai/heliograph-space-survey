@@ -133,7 +133,6 @@ function buildCelestialSprite(body) {
     return off;
   }
 
-  // Atmospheric outer limb scatter
   const atmo = g.createRadialGradient(cx - r * 0.2, cy - r * 0.2, r * 0.78, cx, cy, r * 1.32);
   atmo.addColorStop(0, c1);
   atmo.addColorStop(0.55, `${c1}44`);
@@ -143,7 +142,6 @@ function buildCelestialSprite(body) {
   g.arc(cx, cy, r * 1.32, 0, Math.PI * 2);
   g.fill();
 
-  // Clipped spherical planet surface
   g.save();
   g.beginPath();
   g.arc(cx, cy, r, 0, Math.PI * 2);
@@ -173,7 +171,6 @@ function buildCelestialSprite(body) {
       g.closePath();
       g.fill();
     }
-    // Great anticyclonic storm eye
     g.fillStyle = `${c2}aa`;
     g.beginPath();
     g.ellipse(cx - r * 0.24, cy + r * 0.16, r * 0.24, r * 0.13, -0.12, 0, Math.PI * 2);
@@ -195,7 +192,6 @@ function buildCelestialSprite(body) {
       g.stroke();
     }
   } else {
-    // Continents / archipelagos + swirling cloud decks + polar ice caps
     for (let i = 0; i < 8; i += 1) {
       const lx = cx + rng.range(-r * 0.68, r * 0.68);
       const ly = cy + rng.range(-r * 0.62, r * 0.62);
@@ -206,12 +202,10 @@ function buildCelestialSprite(body) {
       g.ellipse(lx, ly, rx, ry, rng.range(-0.6, 0.6), 0, Math.PI * 2);
       g.fill();
     }
-    // Polar caps
     g.fillStyle = 'rgba(235, 250, 255, 0.55)';
     g.beginPath();
     g.ellipse(cx, cy - r * 0.88, r * 0.65, r * 0.22, 0, 0, Math.PI * 2);
     g.fill();
-    // Cloud streaks
     g.strokeStyle = 'rgba(255, 255, 255, 0.34)';
     g.lineWidth = 3;
     for (let c = 0; c < 5; c += 1) {
@@ -226,7 +220,6 @@ function buildCelestialSprite(body) {
     }
   }
 
-  // Spherical day-night terminator shadow
   const shade = g.createRadialGradient(cx - r * 0.38, cy - r * 0.36, r * 0.2, cx + r * 0.28, cy + r * 0.28, r * 1.25);
   shade.addColorStop(0, 'rgba(255, 255, 255, 0.16)');
   shade.addColorStop(0.55, 'rgba(0, 0, 0, 0.08)');
@@ -236,7 +229,6 @@ function buildCelestialSprite(body) {
 
   g.restore();
 
-  // Crisp lit crescent rim
   g.strokeStyle = `${c2}88`;
   g.lineWidth = 1.6;
   g.beginPath();
@@ -322,7 +314,6 @@ export function createSpaceRenderer(canvas) {
       ctx.fill();
     }
 
-    // Parallax starfield + drift streaks
     for (const layer of starLayers) {
       for (const st of layer.stars) {
         const sx = ((st.x - camX * layer.depth) % w + w) % w;
@@ -349,7 +340,6 @@ export function createSpaceRenderer(canvas) {
     const center = toScreen(0, 0);
     const r = system.starRadius;
 
-    // Pulsar sweeping relativistic radiation cones
     if (system.hazardKind === 'pulsar') {
       for (let b = 0; b < 2; b += 1) {
         const ang = system.pulsarAngle + b * Math.PI;
@@ -372,7 +362,6 @@ export function createSpaceRenderer(canvas) {
       }
     }
 
-    // Corona outer glow
     const corona = ctx.createRadialGradient(center.x, center.y, r * 0.4, center.x, center.y, r * 3.1);
     corona.addColorStop(0, system.starColor);
     corona.addColorStop(0.34, `${system.coronaColor}aa`);
@@ -383,7 +372,6 @@ export function createSpaceRenderer(canvas) {
     ctx.arc(center.x, center.y, r * 3.1, 0, Math.PI * 2);
     ctx.fill();
 
-    // Solar prominence loops
     ctx.strokeStyle = `${system.coronaColor}aa`;
     ctx.lineWidth = 2.2;
     for (let i = 0; i < 5; i += 1) {
@@ -395,7 +383,6 @@ export function createSpaceRenderer(canvas) {
       ctx.stroke();
     }
 
-    // Photosphere core
     const core = ctx.createRadialGradient(center.x - r * 0.2, center.y - r * 0.2, r * 0.1, center.x, center.y, r);
     core.addColorStop(0, '#ffffff');
     core.addColorStop(0.55, system.starColor);
@@ -405,7 +392,6 @@ export function createSpaceRenderer(canvas) {
     ctx.arc(center.x, center.y, r, 0, Math.PI * 2);
     ctx.fill();
 
-    // Binary companion star if binary
     if (system.binary) {
       const compAng = elapsed * 0.35 + 0.9;
       const bx = center.x + Math.cos(compAng) * (r * 1.85);
@@ -421,7 +407,6 @@ export function createSpaceRenderer(canvas) {
       ctx.fill();
     }
 
-    // Hazard danger perimeter ring
     ctx.save();
     ctx.setLineDash([6, 6]);
     ctx.strokeStyle = 'rgba(255, 138, 76, 0.34)';
@@ -436,7 +421,6 @@ export function createSpaceRenderer(canvas) {
     const { ship, currentSystem } = gameState;
     const traj = predictGravityTrajectory(currentSystem, ship, 42, 0.15);
 
-    // Curved gravitational trajectory ribbon
     if (traj.points.length > 2) {
       ctx.save();
       ctx.lineWidth = 2.2;
@@ -460,7 +444,6 @@ export function createSpaceRenderer(canvas) {
       ctx.restore();
     }
 
-    // Autopilot plotted route line
     if (ship.autopilotTarget) {
       const sPos = toScreen(ship.x, ship.y);
       const tPos = toScreen(ship.autopilotTarget.x, ship.autopilotTarget.y);
@@ -475,7 +458,6 @@ export function createSpaceRenderer(canvas) {
       ctx.restore();
     }
 
-    // Fusion exhaust particles & RCS attitude puffs
     for (const p of ship.plumeParticles) {
       const sp = toScreen(p.x, p.y);
       const t = clamp(p.life / p.maxLife, 0, 1);
@@ -495,7 +477,6 @@ export function createSpaceRenderer(canvas) {
 
     const pos = toScreen(ship.x, ship.y);
 
-    // Visible inertial velocity vector ("thrust and drift you can see")
     if (ship.speed > 10) {
       const velAng = Math.atan2(ship.vy, ship.vx);
       const vecLen = clamp(34 + ship.speed * 0.24, 36, 92);
@@ -532,7 +513,6 @@ export function createSpaceRenderer(canvas) {
       }
     }
 
-    // Iconic CSV-09 HELIOGRAPH asymmetric twin-boom survey corvette silhouette
     ctx.save();
     ctx.translate(pos.x, pos.y);
     ctx.rotate(ship.angle);
@@ -555,7 +535,6 @@ export function createSpaceRenderer(canvas) {
       }
     }
 
-    // Twin outboard fusion nacelles
     ctx.fillStyle = '#1b354d';
     ctx.strokeStyle = '#7bdff2';
     ctx.lineWidth = 1.5;
@@ -566,7 +545,6 @@ export function createSpaceRenderer(canvas) {
       ctx.stroke();
     }
 
-    // Struts & solar radiator wings
     ctx.strokeStyle = '#ffd166';
     ctx.lineWidth = 1.8;
     ctx.beginPath();
@@ -574,7 +552,6 @@ export function createSpaceRenderer(canvas) {
     ctx.lineTo(-2, 10);
     ctx.stroke();
 
-    // Central octagonal explorer fuselage
     ctx.fillStyle = '#e2f1f8';
     ctx.strokeStyle = '#0b1c2c';
     ctx.lineWidth = 1.6;
@@ -589,7 +566,6 @@ export function createSpaceRenderer(canvas) {
     ctx.fill();
     ctx.stroke();
 
-    // Forward magnetometer lance & port interferometry dish
     ctx.strokeStyle = '#4cf3df';
     ctx.lineWidth = 1.8;
     ctx.beginPath();
@@ -629,7 +605,6 @@ export function createSpaceRenderer(canvas) {
       ctx.restore();
     }
 
-    // Answering echo rings from bodies + signal return vectors
     for (const e of scanner.echoes) {
       const c = toScreen(e.x, e.y);
       ctx.save();
@@ -649,7 +624,6 @@ export function createSpaceRenderer(canvas) {
       ctx.restore();
     }
 
-    // Active passive/orbital lock reticle on closest body
     if (scanner.activeTargetId) {
       const target = currentSystem.bodies.find((b) => b.id === scanner.activeTargetId);
       if (target) {
@@ -691,7 +665,6 @@ export function createSpaceRenderer(canvas) {
     ctx.stroke();
 
     const scale = rad / 1180;
-    // Star dot
     ctx.fillStyle = gameState.currentSystem.starColor;
     ctx.beginPath();
     ctx.arc(rx, ry, 4.5, 0, Math.PI * 2);
@@ -722,7 +695,6 @@ export function createSpaceRenderer(canvas) {
   }
 
   function resolveLabelY(x, desiredY, boxW, boxH, placed, w, h) {
-    // Keep clear of top-left resource HUD, top-right log HUD, and bottom controls strip
     let y = clamp(desiredY, 64, h - 92);
     for (let iter = 0; iter < 6; iter += 1) {
       let hit = false;
@@ -753,7 +725,6 @@ export function createSpaceRenderer(canvas) {
 
     drawVolumetricNebula(currentSystem, camX, camY, w, h);
 
-    // Subtle orbital tracks & asteroid ring
     const starScr = toScreen(0, 0);
     ctx.save();
     for (const b of currentSystem.bodies) {
@@ -779,7 +750,6 @@ export function createSpaceRenderer(canvas) {
 
     drawStarWithCorona(currentSystem, toScreen, gameState.elapsed);
 
-    // Reserve HUD exclusion zones so planet labels NEVER collide with UI panels or active banner
     const placedBoxes = [
       { x: 165, y: 155, w: 310, h: 280 },
       { x: w * 0.5, y: 32, w: 660, h: 52 },
@@ -791,7 +761,6 @@ export function createSpaceRenderer(canvas) {
       placedBoxes.push({ x: w * 0.5, y: h - 132, w: 560, h: 132 });
     }
 
-    // Draw bodies, split rings, fuel-scoop coronas, and collision-free labels
     for (const body of currentSystem.bodies) {
       const sc = toScreen(body.x, body.y);
       if (!body.revealed) {
@@ -812,7 +781,6 @@ export function createSpaceRenderer(canvas) {
       }
 
       if (sc.x < -160 || sc.x > w + 160 || sc.y < -160 || sc.y > h + 160) {
-        // Edge directional waypoint chevron for off-screen planets worth reaching
         const ang = Math.atan2(sc.y - h * 0.5, sc.x - w * 0.5);
         const ex = clamp(w * 0.5 + Math.cos(ang) * (w * 0.44), 36, w - 36);
         const ey = clamp(h * 0.5 + Math.sin(ang) * (h * 0.41), 54, h - 78);
@@ -831,7 +799,6 @@ export function createSpaceRenderer(canvas) {
         continue;
       }
 
-      // Fuel-scoop golden corona band on gas giants
       if (body.fuelScoopRate) {
         ctx.save();
         ctx.strokeStyle = 'rgba(255, 209, 102, 0.34)';
@@ -849,7 +816,6 @@ export function createSpaceRenderer(canvas) {
       ctx.drawImage(sprite, sc.x - sprite.width / 2, sc.y - sprite.height / 2);
       drawPlanetaryRingHalf(ctx, body, sc.x, sc.y, true);
 
-      // Clean diegetic planet tag with route fuel & time decision info
       const leg = estimateInSystemLeg(ship, body.x, body.y, gameState.upgrades, gameState.relics);
       const sitesLeft = body.surfaceSites ? body.surfaceSites.filter((s) => !s.collected).length : 0;
       const subTag = body.stationHub
@@ -868,7 +834,7 @@ export function createSpaceRenderer(canvas) {
 
       ctx.save();
       ctx.fillStyle = 'rgba(5, 13, 26, 0.84)';
-      ctx.strokeStyle = body.orbitBody === body || gameState.ship.orbitBody?.id === body.id
+      ctx.strokeStyle = gameState.ship.orbitBody?.id === body.id
         ? '#ffd166'
         : body.scanned
           ? 'rgba(86, 242, 179, 0.55)'

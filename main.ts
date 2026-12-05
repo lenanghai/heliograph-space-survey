@@ -1,6 +1,6 @@
 // HELIOGRAPH: Deep Sector & Planetary Survey — make.fun entry packager (Node 22 stdlib TS).
 // Copies static game/ and screenshots/ assets to MAKEFUN_OUTPUT_DIR (or /output)
-// and builds canonical /output/dossier.json via vendored makefun-game.ts.
+// and emits canonical /output/dossier.json via vendored makefun-game.ts.
 
 import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -15,6 +15,8 @@ import {
 const REPO_ROOT = fileURLToPath(new URL('.', import.meta.url));
 const TARGET_OUTPUT = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
+const SCORER_DOSSIER_CAP_BYTES = 1572864;
+
 const ENTRY_CAPS: DossierCaps = {
   text_max_bytes: 163840,
   screenshots: { max: 4, max_bytes: 262144 },
@@ -23,32 +25,32 @@ const ENTRY_CAPS: DossierCaps = {
   game_path_max_bytes: 1000,
 };
 
-function copyCleanTree(folderName: string, outDir: string): void {
-  const fromDir = join(REPO_ROOT, folderName);
-  const toDir = join(outDir, folderName);
-  if (!existsSync(fromDir)) {
-    throw new Error(`Required directory missing from repository: ${folderName}/`);
+function copyEntryDirectory(dirName: string, destRoot: string): void {
+  const srcDir = join(REPO_ROOT, dirName);
+  const dstDir = join(destRoot, dirName);
+  if (!existsSync(srcDir)) {
+    throw new Error(`Required directory missing from repository: ${dirName}/`);
   }
-  rmSync(toDir, { recursive: true, force: true });
-  mkdirSync(toDir, { recursive: true });
-  cpSync(fromDir, toDir, { recursive: true });
+  rmSync(dstDir, { recursive: true, force: true });
+  mkdirSync(dstDir, { recursive: true });
+  cpSync(srcDir, dstDir, { recursive: true });
 }
 
-function packageHeliographEntry(): void {
+function buildHeliographSubmission(): void {
   mkdirSync(TARGET_OUTPUT, { recursive: true });
-  copyCleanTree('game', TARGET_OUTPUT);
-  copyCleanTree('screenshots', TARGET_OUTPUT);
+  copyEntryDirectory('game', TARGET_OUTPUT);
+  copyEntryDirectory('screenshots', TARGET_OUTPUT);
 
   try {
-    const dossierPayload = buildDossier(TARGET_OUTPUT, ENTRY_CAPS);
-    if (dossierPayload.byteLength > 1572864 || dossierPayload.byteLength > DOSSIER_MAX_BYTES) {
-      throw new Error(`dossier.json exceeds 1.5 MiB gate cap (${dossierPayload.byteLength} bytes)`);
+    const dossierBytes = buildDossier(TARGET_OUTPUT, ENTRY_CAPS);
+    if (dossierBytes.byteLength > SCORER_DOSSIER_CAP_BYTES || dossierBytes.byteLength > DOSSIER_MAX_BYTES) {
+      throw new Error(`dossier.json exceeds 1.5 MiB gate cap (${dossierBytes.byteLength} bytes)`);
     }
-    writeFileSync(join(TARGET_OUTPUT, 'dossier.json'), dossierPayload);
+    writeFileSync(join(TARGET_OUTPUT, 'dossier.json'), dossierBytes);
   } catch (err) {
     if (err instanceof DossierError) {
-      const tag = err.limit ? ` (${err.limit})` : '';
-      console.error(`HELIOGRAPH dossier check failed${tag}: ${err.message}`);
+      const capLabel = err.limit ? ` (${err.limit})` : '';
+      console.error(`HELIOGRAPH dossier gate failed${capLabel}: ${err.message}`);
       process.exitCode = 1;
       return;
     }
@@ -56,4 +58,4 @@ function packageHeliographEntry(): void {
   }
 }
 
-packageHeliographEntry();
+buildHeliographSubmission();

@@ -53,7 +53,6 @@ html, body {
   backdrop-filter: blur(5px);
 }
 
-/* Top-Left Telemetry & Resources */
 #panel-resources {
   position: absolute;
   top: 14px;
@@ -214,7 +213,6 @@ html, body {
   margin-bottom: 3px;
 }
 
-/* Top-Center Route & Hazard Callout */
 .route-callout {
   position: absolute;
   top: 14px;
@@ -246,7 +244,6 @@ html, body {
   background: rgba(42, 10, 18, 0.9);
 }
 
-/* Top-Right Survey & Discovery Log */
 #panel-log {
   position: absolute;
   top: 14px;
@@ -339,7 +336,6 @@ html, body {
   color: var(--gold);
 }
 
-/* Discovery Landed Banner */
 .expedition-banner {
   position: absolute;
   bottom: 64px;
@@ -399,7 +395,6 @@ html, body {
   font-weight: 700;
 }
 
-/* Bottom Action Controls Strip */
 .controls-bar {
   pointer-events: auto;
   position: absolute;
@@ -445,7 +440,6 @@ html, body {
   cursor: default;
 }
 
-/* Upgrade Bay Modal */
 .upgrade-modal {
   pointer-events: auto;
   position: absolute;

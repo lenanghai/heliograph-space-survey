@@ -1,4 +1,4 @@
-// Active Harmonic Interferometry Scanner and 32-band Absorption Spectrograph.
+// Active Harmonic Interferometry Scanner and 28-band Absorption Spectrograph.
 // Emits expanding phase rings that trigger answering echo pings and spectral decoding on bodies.
 
 import { clamp } from './rng.js';

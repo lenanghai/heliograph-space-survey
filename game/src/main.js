@@ -30,7 +30,7 @@ export function createHeliographState(seed = 20261205) {
   const startSystem = atlas.byId['solis-gate'];
   return {
     seed,
-    mode: 'space', // 'space' | 'surface' | 'chart'
+    mode: 'space',
     elapsed: 0,
     missionDays: 1.35,
     credits: 180,
@@ -123,6 +123,9 @@ function bindCockpitControls(canvas, gameState, input) {
       toggleFlightAssist(gameState.ship);
     } else if (ev.code === 'KeyU') {
       gameState.upgradeOpen = !gameState.upgradeOpen;
+    } else if (ev.code === 'Escape') {
+      gameState.upgradeOpen = false;
+      if (gameState.mode === 'chart') gameState.mode = 'space';
     } else if (ev.code === 'KeyN' && gameState.audio) {
       gameState.audio.toggleMute();
     }
@@ -162,6 +165,9 @@ function bindCockpitControls(canvas, gameState, input) {
 
   document.getElementById('btn-action-scan')?.addEventListener('click', () => {
     if (gameState.mode === 'space') emitHarmonicPulse(gameState);
+    else if (gameState.mode === 'chart' && gameState.selectedChartId) {
+      executeSystemHyperjump(gameState, gameState.selectedChartId);
+    }
   });
   document.getElementById('btn-action-land')?.addEventListener('click', () => {
     if (gameState.mode === 'surface') exitSurfaceToOrbit(gameState);

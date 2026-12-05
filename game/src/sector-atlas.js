@@ -539,7 +539,7 @@ const SYSTEM_BLUEPRINTS = [
 function createSurfaceSitesForBody(body, sysId, seed) {
   if (!body.landable) return [];
   const rng = createDeterministicRng(hashSystemSeed(`${sysId}:${body.id}`, seed));
-  const sites = [
+  return [
     {
       id: `${body.id}-vein`,
       kind: 'isotope_vein',
@@ -585,7 +585,6 @@ function createSurfaceSitesForBody(body, sysId, seed) {
         : `Decoded monolith star-tables from ${body.name}; deep-sector telemetry enriched.`,
     },
   ];
-  return sites;
 }
 
 export function buildHeliosSectorAtlas(seed = 20261205) {
