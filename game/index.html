@@ -1,93 +1,109 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HELIOGRAPH — Deep Sector Survey</title>
-  <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HELIOGRAPH — Deep Sector &amp; Planetary Survey</title>
+  <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <main id="viewport">
-    <canvas id="sector-canvas" aria-label="Heliograph Deep Sector Space Map"></canvas>
+  <main id="cockpit-viewport">
+    <canvas id="game-canvas" width="1280" height="800"></canvas>
 
-    <div class="hud-layer">
-      <section id="panel-resources" class="hud-panel">
-        <header class="brand-head">
-          <span class="brand-title">HELIOGRAPH</span>
-          <span id="hud-zone" class="zone-badge">INNER RIM</span>
+    <div id="cockpit-hud" class="hud-overlay">
+      <!-- Top-Left Ship Resources, Mission Clock & Live Spectrograph -->
+      <section id="panel-resources" class="hud-card">
+        <header class="brand-row">
+          <div>
+            <div class="ship-id">CSV-09 HELIOGRAPH</div>
+            <div id="hud-sector-name" class="sector-title">SOLIS GATE</div>
+          </div>
+          <span id="val-assist" class="assist-pill">DRIFT: INERTIAL</span>
         </header>
-        <div class="gauge-group">
-          <div class="gauge-row">
-            <div class="gauge-head">
-              <span class="gauge-label">FUEL RESERVE</span>
-              <span id="val-fuel" class="gauge-value">100 / 100</span>
-            </div>
-            <div class="gauge-track"><div id="bar-fuel" class="gauge-fill fill-fuel" style="width: 100%"></div></div>
+        <div id="hud-sector-sub" class="sector-sub">G2V Amber Star · CALM CORONA</div>
+
+        <div class="gauge-block">
+          <div class="gauge-label-row">
+            <span>DEUTERIUM FUEL</span>
+            <strong id="val-fuel">88.0 / 100 t</strong>
           </div>
-          <div class="gauge-row">
-            <div class="gauge-head">
-              <span class="gauge-label">HULL INTEGRITY</span>
-              <span id="val-hull" class="gauge-value">100%</span>
-            </div>
-            <div class="gauge-track"><div id="bar-hull" class="gauge-fill fill-hull" style="width: 100%"></div></div>
+          <div class="gauge-track"><div id="bar-fuel" class="gauge-fill fill-fuel"></div></div>
+        </div>
+
+        <div class="gauge-block">
+          <div class="gauge-label-row">
+            <span>HULL INTEGRITY</span>
+            <strong id="val-hull">96%</strong>
           </div>
-          <div class="gauge-row">
-            <div class="gauge-head">
-              <span class="gauge-label">O2 LIFE SUPPORT</span>
-              <span id="val-o2" class="gauge-value">100%</span>
-            </div>
-            <div class="gauge-track"><div id="bar-o2" class="gauge-fill fill-o2" style="width: 100%"></div></div>
+          <div class="gauge-track"><div id="bar-hull" class="gauge-fill fill-hull"></div></div>
+        </div>
+
+        <div class="gauge-block">
+          <div class="gauge-label-row">
+            <span>ARK HABITABILITY</span>
+            <strong id="val-hab">0%</strong>
+          </div>
+          <div class="gauge-track"><div id="bar-hab" class="gauge-fill fill-hab"></div></div>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-cell">
+            <span class="metric-k">MISSION CLOCK</span>
+            <strong id="val-clock">DAY 01 · 00:00</strong>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-k">SURVEY DATA</span>
+            <strong id="val-credits" class="gold-val">0 CR</strong>
           </div>
         </div>
-        <div class="credits-row">
-          <span class="credits-label">DATA CREDITS</span>
-          <span id="val-credits" class="credits-val">0 CR</span>
+
+        <div id="relic-strip" class="relic-strip"></div>
+
+        <div id="spectrograph-panel" class="spectro-box">
+          <div id="spectrograph-caption" class="spectro-head">HARMONIC SPECTROGRAPH [SPACE]</div>
+          <canvas id="spectrograph-canvas" width="234" height="54"></canvas>
         </div>
       </section>
 
-      <div id="status-banner" class="status-banner hidden"></div>
-      <div id="map-mode-banner" class="hidden">DEEP-SECTOR STAR CHART · CLICK SITES TO PLOT ROUTE · [M] FLIGHT</div>
+      <!-- Top-Center Route & Hazard Decision Callout -->
+      <div id="route-decision-bar" class="route-callout tone-cyan">
+        PASSIVE INTERFEROMETRY · PRESS [SPACE] TO PING SECTOR
+      </div>
 
-      <aside id="panel-log" class="hud-panel">
-        <header class="log-header">
-          <span class="log-title">DISCOVERY LOG</span>
-          <span id="log-count" class="log-count">0 / 11 CHARTED</span>
+      <!-- Top-Right Survey & Discovery Log -->
+      <aside id="panel-log" class="hud-card">
+        <header class="log-head">
+          <span>SURVEY &amp; DISCOVERY LOG</span>
+          <strong id="log-count">1/21 SITES · 0 FINDS</strong>
         </header>
-        <div id="discovery-log-list"></div>
+        <div id="discovery-log-list" class="log-scroll"></div>
       </aside>
 
-      <section id="discovery-card" class="hud-panel hidden"></section>
+      <!-- Bottom-Center Discovery Landed Banner -->
+      <section id="expedition-banner" class="expedition-banner hidden"></section>
 
-      <section id="panel-telemetry" class="hud-panel">
-        <div id="ship-telemetry"></div>
-      </section>
-
-      <nav id="controls-bar" class="hud-panel">
-        <span class="ctrl-hint">W/A/S/D FLY · CLICK ROUTE</span>
-        <button id="btn-scan" class="hud-btn" type="button">SCAN [SPACE]</button>
-        <button id="btn-map" class="hud-btn" type="button">SECTOR MAP [M]</button>
-        <button id="btn-upgrades" class="hud-btn" type="button">UPGRADES [U]</button>
-        <button id="btn-audio" class="hud-btn" type="button">SFX ON [N]</button>
+      <!-- Bottom Action Controls Strip -->
+      <nav id="controls-strip" class="controls-bar">
+        <span class="key-guide">WASD / CLICK FLY &middot; [SPACE] SCAN</span>
+        <button id="btn-action-scan" type="button" class="hud-btn">PULSE SCAN [SPACE]</button>
+        <button id="btn-action-land" type="button" class="hud-btn">LAND ROVER [E]</button>
+        <button id="btn-action-chart" type="button" class="hud-btn">SECTOR CHART [M]</button>
+        <button id="btn-action-upgrades" type="button" class="hud-btn">SHIP BAY [U]</button>
+        <button id="btn-action-assist" type="button" class="hud-btn">DRIFT MODE [F]</button>
+        <button id="btn-action-audio" type="button" class="hud-btn">AUDIO ON [N]</button>
       </nav>
 
-      <section id="upgrade-modal" class="hud-panel hidden">
-        <header class="modal-head">
-          <h2>SHIP UPGRADE BAY</h2>
-          <button id="btn-close-upgrades" class="hud-btn" type="button">CLOSE [U]</button>
+      <!-- Ship Upgrade Bay Modal -->
+      <section id="upgrade-modal" class="upgrade-modal hidden">
+        <header class="upg-modal-head">
+          <span>CSV-09 ENGINEERING &amp; RETROFIT BAY</span>
+          <button id="btn-close-upgrades" type="button" class="hud-btn-sm">CLOSE [U]</button>
         </header>
-        <div id="upgrade-list"></div>
-      </section>
-
-      <section id="gameover-modal" class="hud-panel hidden">
-        <header class="modal-head">
-          <h2>EXPEDITION SUMMARY</h2>
-        </header>
-        <p id="gameover-reason"></p>
-        <button id="btn-restart" class="hud-btn" type="button">RELAUNCH FROM HELIOS-0</button>
+        <div id="upgrade-list" class="upg-list"></div>
       </section>
     </div>
   </main>
 
-  <script type="module" src="main.js"></script>
+  <script type="module" src="./src/main.js"></script>
 </body>
 </html>
